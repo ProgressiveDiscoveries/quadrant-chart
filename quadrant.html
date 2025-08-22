@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Leadership & Culture Quadrant</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff;
+      margin: 0;
+      padding: 10px;
+      text-align: center;
+    }
+
+    h3 {
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    #chartContainer {
+      width: 500px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    #description {
+      margin-top: 15px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f7f7f7;
+    }
+  </style>
+</head>
+<body>
+  <h3>Leadership & Team Culture Quadrant</h3>
+  <div id="chartContainer">
+    <canvas id="quadrantChart"></canvas>
+  </div>
+  <div id="description"></div>
+
+  <script>
+    // Get scores from URL parameters (Jotform will send these dynamically)
+    const urlParams = new URLSearchParams(window.location.search);
+    const leadership = parseFloat(urlParams.get("leadership")) || 0;
+    const culture = parseFloat(urlParams.get("culture")) || 0;
+
+    // Get chart canvas
+    const ctx = document.getElementById("quadrantChart").getContext("2d");
+
+    // Create scatter chart with background quadrants
+    const quadrantChart = new Chart(ctx, {
+      type: "scatter",
+      data: {
+        datasets: [{
+          label: "Your Position",
+          data: [{ x: leadership, y: culture }],
+          backgroundColor: "black",
+          pointRadius: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: () => `Leadership: ${leadership}%, Culture: ${culture}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            min: 0,
+            max: 100,
+            title: { display: true, text: "Leadership Clarity (%)" },
+            grid: { drawTicks: false, color: "#ddd" },
+          },
+          y: {
+            min: 0,
+            max: 100,
+            title: { display: true, text: "Team Culture (%)" },
+            grid: { drawTicks: false, color: "#ddd" },
+          },
+        },
+      },
+      plugins: [{
+        id: "backgroundQuadrants",
+        beforeDraw: (chart) => {
+          const { ctx, chartArea } = chart;
+          const { left, right, top, bottom, width, height } = chartArea;
+
+          // Quadrant coordinates
+          const midX = left + width / 2;
+          const midY = top + height / 2;
+
+          // Draw Harmony (top-left, orange)
+          ctx.fillStyle = "rgba(255, 165, 0, 0.2)";
+          ctx.fillRect(left, top, width / 2, height / 2);
+
+          // Draw Breakthrough (top-right, green)
+          ctx.fillStyle = "rgba(0, 200, 100, 0.2)";
+          ctx.fillRect(midX, top, width / 2, height / 2);
+
+          // Draw Havoc (bottom-left, red)
+          ctx.fillStyle = "rgba(255, 0, 0, 0.2)";
+          ctx.fillRect(left, midY, width / 2, height / 2);
+
+          // Draw Breakdown (bottom-right, blue)
+          ctx.fillStyle = "rgba(0, 100, 255, 0.2)";
+          ctx.fillRect(midX, midY, width / 2, height / 2);
+        }
+      }]
+    });
+
+    // Show description based on quadrant
+    const desc = document.getElementById("description");
+    if (leadership >= 75 && culture >= 75) {
+      desc.innerHTML = "<strong>Breakthrough</strong>: High clarity, high culture. Confident, consistent, connected.";
+    } else if (leadership >= 75 && culture < 75) {
+      desc.innerHTML = "<strong>Breakdown</strong>: Strong leadership, but disconnected team. Solo performer, not a unifier.";
+    } else if (leadership < 75 && culture >= 75) {
+      desc.innerHTML = "<strong>Harmony</strong>: Supportive team, but lacks direction. Relationally strong, structurally weak.";
+    } else {
+      desc.innerHTML = "<strong>Havoc</strong>: Lacks both clarity and culture. Reactive, inconsistent, and unstable.";
+    }
+  </script>
+</body>
+</html>
